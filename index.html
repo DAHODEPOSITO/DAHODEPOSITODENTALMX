@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAHO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', sans-serif;
+      background: #e6f7ff;
+      color: #003049;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ffffff, #d0f0ff);
+      padding: 70px 20px 40px;
+      text-align: center;
+      position: relative;
+      border-bottom: 2px solid #0096c7;
+      animation: fadeInDown 1s ease;
+    }
+
+    header img.logo {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      width: 100px;
+      height: auto;
+      transition: transform 0.3s ease;
+    }
+
+    header img.logo:hover {
+      transform: scale(1.05);
+    }
+
+    h1 {
+      font-size: 2.8em;
+      margin-bottom: 10px;
+      color: #0077b6;
+    }
+
+    header p {
+      font-size: 1.2em;
+      color: #555;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 50px 20px;
+      animation: fadeInUp 1.2s ease;
+    }
+
+    .content {
+      max-width: 700px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .content img {
+      width: 140px;
+      transition: transform 0.4s ease;
+    }
+
+    .content img:hover {
+      transform: scale(1.1) rotate(-2deg);
+    }
+
+    .content p {
+      font-size: 1.15em;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      font-size: 1em;
+      color: white;
+      background: #0096c7;
+      border: none;
+      border-radius: 30px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 150, 200, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #023e8a;
+      box-shadow: 0 6px 18px rgba(0, 62, 138, 0.3);
+      transform: translateY(-2px);
+    }
+
+    footer {
+      background-color: #caf0f8;
+      padding: 15px 0;
+      font-size: 0.95em;
+      color: #444;
+      text-align: center;
+      border-top: 1px solid #90e0ef;
+      margin-top: auto;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2em;
+      }
+
+      header p, .content p {
+        font-size: 1em;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+
+      header img.logo {
+        width: 80px;
+      }
+
+      .content img {
+        width: 100px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        gap: 18px;
+      }
+
+      h1 {
+        font-size: 1.6em;
+      }
+
+      .btn {
+        font-size: 0.95em;
+        padding: 12px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="LOGO.png" alt="DAHO" class="logo" />
+    <h1>Bienvenido a DAHO</h1>
+    <p>Explora nuestros productos y soluciones para profesionales de la salud bucal</p>
+  </header>
+
+  <main>
+    <div class="content">
+       <img src="dentistry_transparent.gif" alt="DAHO" class="logo" />
+      <p> 
+        Ofrecemos una amplia gama de productos dentales de alta calidad: instrumentos, materiales de restauración, equipos, y mucho más.
+      </p>
+      <a href="catalogo.html" class="btn">Ver Catálogo</a>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2025 Catálogo Dental. Todos los derechos reservados.
+  </footer>
+</body>
+</html>

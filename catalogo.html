@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo Dental</title>
+  <style>
+    /* Loader Styles */
+    #loader {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #2f80ed;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+    }
+    header {
+      background: #2f80ed;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      position: relative;
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: #e3f2fd;
+      flex-wrap: wrap;
+    }
+    #busqueda {
+      flex-grow: 1;
+      max-width: 600px;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+    }
+    #busqueda:focus {
+      border-color: #2f80ed;
+      box-shadow: 0 0 5px #2f80ed;
+    }
+    .hamburger {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: #2f80ed;
+      cursor: pointer;
+      display: none;
+    }
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: #e3f2fd;
+    }
+    .menu button {
+      background: #ffffff;
+      border: 1px solid #2f80ed;
+      padding: 0.4rem 0.8rem;       
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+      white-space: nowrap;           
+      font-size: 0.9rem;            
+      flex-shrink: 0;                
+      color: #2f80ed;
+    }
+    .menu button:hover {
+      background: #d2e3fc;
+    }
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+    }
+    .producto {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    .producto:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    }
+    .producto img {
+      max-width: 150px;
+      border-radius: 1rem;
+      object-fit: contain;
+      height: 150px;
+      background: #f0f0f0;
+      padding: 0.5rem;
+    }
+    .producto h3 {
+      margin: 0;
+      color: #2f80ed;
+      font-size: 1.1rem;
+    }
+    .producto .marca {
+      font-style: italic;
+      color: #666;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .producto p {
+      margin: 0;
+      font-weight: 600;
+      color: #555;
+    }
+    @media (max-width: 768px) {
+      .hamburger {
+        display: block;
+      }
+      .menu {
+        display: none;
+        flex-direction: column;
+        padding: 1rem;
+      }
+      .menu.show {
+        display: flex;
+      }
+      .menu button {
+        width: 100%;
+      }
+      .top-bar {
+        justify-content: space-between;
+      }
+      #busqueda {
+        max-width: 70vw;
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <h1>Catálogo Dental</h1>
+  </header>
+
+  <div class="top-bar">
+    <input type="text" id="busqueda" placeholder="Buscar productos..." oninput="filtrarProductos()" />
+    <button class="hamburger" onclick="toggleMenu()">☰</button>
+  </div>
+
+  <div class="menu" id="menu-categorias">
+  <button onclick="filtrarCategoria('todos')">Todos</button>
+  <button onclick="filtrarCategoria('Cirugía')">Cirugía</button>
+  <button onclick="filtrarCategoria('Anestesia')">Anestesia</button>
+  <button onclick="filtrarCategoria('Endodoncia')">Endodoncia</button>
+  <button onclick="filtrarCategoria('Material de Restauración')">Material de Restauración</button>
+  <button onclick="filtrarCategoria('Instrumental Rotatorio')">Instrumental Rotatorio</button>
+  <button onclick="filtrarCategoria('Desechables y Bioseguridad')">Desechables y Bioseguridad</button>
+  <button onclick="filtrarCategoria('Impresión y Modelos')">Impresión y Modelos</button>
+  <button onclick="filtrarCategoria('Modelos y Educación')">Modelos y Educación</button>
+  <button onclick="filtrarCategoria('Kits y Paquetes')">Kits y Paquetes</button>
+   <button onclick="filtrarCategoria('Ortodoncia')">Ortodoncia</button>
+  
+</div>
+
+  <div class="productos" id="lista-productos"></div>
+
+  <script>
+    const productos = [
+  // 🏥 Anestesia
+  {id: 1, nombre: 'DENTOCAIN MEPIVACAINA CON EPINEFRINA', categoria: 'Anestesia', precio: '$690', marca: 'ZEYCO', imagen: 'imagenes/DENTOAIN.png', url: 'productos/dentocain.html'},
+  {id: 3, nombre: 'AGUJAS DENTALES ESTERILES 100PZ', categoria: 'Anestesia', precio: '$275', marca: 'BANDIJET', imagen: 'imagenes/AGUJASESTERILES.png', url: 'productos/abujasbandijet.html'},
+  // 🧼 Cirugía
+  //preguntar por este el precio
+  {id: 5, nombre: 'SEDA-SILK', categoria: 'Cirugía', precio: '$60 c/u O $1500 CAJA', marca: 'ETHICON', imagen: 'imagenes/sedasilk4-0.png', url: 'productos/silk.html'},
+  {id: 7, nombre: 'DIQUE DE HULE 6X6', categoria: 'Cirugía', precio: '$280', marca: 'NIC TONE', imagen: 'imagenes/diquehule.png', url: 'productos/diquehule.html'},
+ {id: 10, nombre: 'ELEVADORES', categoria: 'Cirugía', precio: 'DEPENDE DE QUE TIPO DE ELEVADOR', marca: 'TBS', imagen: 'imagenes/elr.png', url: 'productos/elevadorRecto.html'},
+
+ {id: 12, nombre: 'ELEVADOR BEIN 4MM', categoria: 'Cirugía', precio: '$190', marca: 'APROACH DENTAL', imagen: 'imagenes/elr.png', url: 'productos/ELEVADORAPROACH.html'},
+  {id: 14, nombre: 'JERINGA DENTAL', categoria: 'Cirugía', precio: '$270', marca: 'ARAIN', imagen: 'imagenes/DS.png', url: 'productos/JERINGADENTAL.html'},
+
+  {id: 18, nombre: 'FORCEPS DE EXTRACCION', categoria: 'Cirugía', precio: 'DEPENDE DEL TIPO', marca: 'ARAIN', imagen: 'imagenes/18R.png', url: 'productos/forcep18r.html'},
+
+  // 🦷 Endodoncia
+  
+  
+  {id: 22, nombre: 'PUNTAS DE PAPEL ABOSERBENTES', categoria: 'Endodoncia', precio: '$90', marca: 'MetaBiomed', imagen: 'imagenes/Aborbentpaperpoints.png', url: 'productos/absorbent.html'},
+  
+  {id: 23, nombre: 'CEMENTO DE USO QUIRURGICO', categoria: 'Endodoncia', precio: '$230', marca: 'ZEYCO', imagen: 'imagenes/CMA.png', url: 'productos/cementoq.html'},
+
+  // 🛠 Instrumental Rotatorio
+  {id: 24, nombre: 'MicroMotor', categoria: 'Instrumental Rotatorio', precio: '$3000', marca: 'STRONG', imagen: 'imagenes/micromotor.png', url: 'productos/micromotor.html'},
+  {id: 25, nombre: 'TURBINA DENTAL', categoria: 'Instrumental Rotatorio', precio: '$700', marca: 'ANELSAM', imagen: 'imagenes/turbinaDental.png', url: 'productos/turbina.html'},
+
+  // 🧴 Desechables y Bioseguridad
+  {id: 26, nombre: 'CAMPOS DESECHABLES', categoria: 'Desechables y Bioseguridad', precio: '$50', marca: 'AnelSam', imagen: 'imagenes/CAMPOSDESECHABLES.png', url: 'productos/camposDesechables.html'},
+  {id: 27, nombre: 'BABERO JUMBO', categoria: 'Desechables y Bioseguridad', precio: '$90', marca: 'VALDINI DENTAL', imagen: 'imagenes/babero.png', url: 'productos/babero.html'},
+  {id: 28, nombre: 'BOLSA PARA ESTERILIZAR', categoria: 'Desechables y Bioseguridad', precio: 'DEPENDE PRESENTACION', marca: 'ANELSAM', imagen: 'imagenes/312.png', url: 'productos/312.html'},
+  
+  {id: 30, nombre: 'CAMPO HENDIDO', categoria: 'Desechables y Bioseguridad', precio: '$70 C/10', marca: 'HYH', imagen: 'imagenes/campohendido.png', url: 'productos/campohendido.html'},
+  {id: 31, nombre: 'GASAS', categoria: 'Desechables y Bioseguridad', precio: '$35', marca: 'MEDICOM', imagen: 'imagenes/SA.png', url: 'productos/gasas.html'},
+  {id: 32, nombre: 'CINTA TESTIGO', categoria: 'Desechables y Bioseguridad', precio: '$60', marca: 'ANELSAM', imagen: 'imagenes/CT.png', url: 'productos/cintatestigo.html'},
+ 
+
+  // 🧪 Impresión y Modelos
+  {id: 34, nombre: 'CUCHARILLA DE IMPRESION', categoria: 'Impresión y Modelos', precio: '$900', marca: 'ARAIN', imagen: 'imagenes/impressiontrays.png', url: 'productos/cucharillaarain.html'},
+  {id: 35, nombre: 'ALGINATO-SUPER GAYZ', categoria: 'Impresión y Modelos', precio: '$200', marca: 'SuperGayz', imagen: 'imagenes/supergayz.png', url: 'productos/superGayz.html'},
+  {id: 36, nombre: 'ALGINATO-TROPICALGIN', categoria: 'Impresión y Modelos', precio: '$320', marca: 'Zhermack', imagen: 'imagenes/tropicalgin.png', url: 'productos/tropicalgin.html'},
+  {id: 37, nombre: 'ALGINATO-BIOJEL', categoria: 'Impresión y Modelos', precio: '$130', marca: 'BIOJEL', imagen: 'imagenes/biojel.png', url: 'productos/biojel.html'},
+  {id: 38, nombre: 'YESO-SILKYROCK', categoria: 'Impresión y Modelos', precio: '$90', marca: 'WHIPMIX', imagen: 'imagenes/silkyrockwmix.png', url: 'productos/silkyrockwmix.html'},
+  {id: 39, nombre: 'YESO-QUICKSTONE', categoria: 'Impresión y Modelos', precio: '$90', marca: 'WHIPMIX', imagen: 'imagenes/yesoquickstone.png', url: 'productos/yesoquickstone.html'},
+  {id: 40, nombre: 'SILICONA-ELITETRANSPARENT', categoria: 'Impresión y Modelos', precio: '$740', marca: 'SENSIMEDICAL', imagen: 'imagenes/ELITETRANSPARENT.png', url: 'productos/elite.html'}, 
+  {id: 41, nombre: 'YESO PIEDRA AMARILLO', categoria: 'Impresión y Modelos', precio: '$90', marca:'WHIPMIX', imagen: 'imagenes/YQUICK.png', url: 'productos/yesoa.html'}, 
+  {id: 42, nombre: 'CUCHARILLAS', categoria: 'Impresión y Modelos', precio: '$50', marca: 'ANELSAM', imagen: 'imagenes/am.png', url: 'productos/cucharrillas.html'}, 
+  {id: 43, nombre: 'Kit PK Thomas', categoria: 'Kits y Paquetes', precio: '$900', marca: 'ARAIN', imagen: 'imagenes/pkthomas.png', url: 'productos/PkThomas.html'},
+  {id: 110, nombre: 'Kit DE ENDODONCIA PERFORADOR PUNCH', categoria: 'Kits y Paquetes', precio: '$1700', marca: 'ARAIN', imagen: 'imagenes/KIT.png', url: 'productos/KIT.HTML'},
+  
+  {id: 44, nombre: 'BASICO', categoria: 'Kits y Paquetes', precio: '$150', marca: 'ARAIN', imagen: 'imagenes/basico.png', url: 'productos/basico.html'},
+  {id: 45, nombre: 'RESINA A2', categoria: 'Material de Restauración', precio: '$250', marca: 'Te-Econom Flow', imagen: 'imagenes/A2TEEMOM.png', url: 'productos/A2FLOW.html'},
+  {id: 46, nombre: 'ADHESIVO BOND', categoria: 'Material de Restauración', precio: '$400', marca: 'Te-Econom Flow', imagen: 'imagenes/TEECOMBOND.png', url: 'productos/bondflow.html'},
+  {id: 47, nombre: 'RESINA A1', categoria: 'Material de Restauración', precio: '$250', marca: 'Te-Econom Flow', imagen: 'imagenes/RESINAA1VIVADENT.png', url: 'productos/resinaa1ivo.html'}, 
+ 
+ {id: 50, nombre: 'PAPEL DE ARTICULAR', categoria: 'Material de Restauración', precio: '$25 C/U', marca: 'WHIPMIX', imagen: 'imagenes/AAP.png', url: 'productos/papelarticular.html'}, 
+  {id: 51, nombre: 'MD-TEMP PLUS', categoria: 'Material de Restauración', precio: '$200', marca: 'METABIOMED', imagen: 'imagenes/MD.png', url: 'productos/mdtemp.html'}, 
+  {id: 52, nombre: 'ACIDO GRABADOR', categoria: 'Material de Restauración', precio: '$210', marca: 'DENTALFLUX', imagen: 'imagenes/DTFL.png', url: 'productos/acidoG.html'}, 
+  {id: 53, nombre: 'MODELO DENTAL-DYMA', categoria: 'Modelos y Educación', precio: '$950', marca: 'DYMA', imagen: 'imagenes/modelodental.png', url: 'productos/modelodental.html'},
+  
+  {id: 54, nombre: 'RESINAS ACRILICAS AUTOPOLIMERIZABLES ROJAS', categoria: 'Modelos y Educación', precio: '$140', marca: 'MDC', imagen: 'imagenes/62.png', url: 'productos/RESINA62.HTML'}, 
+  
+  
+
+
+
+
+  {id: 55, nombre: 'CUBOS DE CERA', categoria: 'Modelos y Educación', precio: '$7 c/u', marca: 'CASTHER', imagen: 'imagenes/CCC.png', url: 'productos/cera.html'}, 
+  {id: 56, nombre: 'CERA TODA ESTACION ROSA', categoria: 'Modelos y Educación', precio: '$120', marca: 'KEMDENT', imagen: 'imagenes/BBBB.png', url: 'productos/ceraToda.html'}, 
+  
+  {id: 58, nombre: 'CERA PARA MODELAR', categoria: 'Modelos y Educación', precio: '$75', marca: 'OLVER', imagen: 'imagenes/bbbbb.png', url: 'productos/ceraMoldear.html'}, 
+  {id: 59, nombre: 'PASTA PARA PROFILAXIS CEREZA', categoria: 'Modelos y Educación', precio: '$120', marca: 'viaderm', imagen: 'imagenes/pastaPRO.png', url: 'productos/cereza.html'}, 
+  {id: 60, nombre: 'TIPODONTO INTEGRAL ADULTO', categoria: 'Modelos y Educación', precio: '$130', marca: '', imagen: 'imagenes/TIPODONTO.png', url: 'productos/tipodonto.html'}, 
+ {id: 62, nombre: 'KIT DE PULIDO DE RESINAS', categoria: 'Kits y Paquetes', precio: '$390', marca: 'MICRODONT', imagen: 'imagenes/MICRODONT.png', url: 'productos/MICRODONT.HTML'} ,
+ {id: 63, nombre: 'SOFTY DENTAL ACONDICIONADOR DE TEJIDOS', categoria: 'Desechables y Bioseguridad', precio: '$1150', marca: 'NIC TONE', imagen: 'imagenes/ACONDICIONADOR.png', url: 'productos/NICTONEA.HTML'} ,
+ {id: 64, nombre: 'PUNTAS DE JERINGA TRIPE DE PLASTICO', categoria: 'Anestesia', precio: '$4 C/U', marca: 'PREMIUM PLUS', imagen: 'imagenes/PUNTAS.png', url: 'productos/jeringatriple.html'} ,
+ {id: 65, nombre: 'RESINA COMPUESTA UNIVERSAL A3 ', categoria: 'Material de Restauración', precio: '$600', marca: '3M', imagen: 'imagenes/COMPUESTAA3.png', url: 'productos/RESINACOMPUESTAA33M.HTML'} ,
+ 
+ 
+ {id: 68, nombre: 'FILM BARRERA', categoria: 'Desechables y Bioseguridad', precio: '$190', marca: 'ANELSAM', imagen: 'imagenes/filmbarrera.png', url: 'productos/barrera.html'} ,
+ {id: 69, nombre: 'SINGLE BOND UNIVERSAL', categoria: 'Material de Restauración', precio: '$800', marca: '3M', imagen: 'imagenes/single.png', url: 'productos/singlebond.html'} ,
+ {id: 70, nombre: 'GEL BLANQUEADOR DENTAL', categoria: 'Material de Restauración', precio: '$1400', marca: 'FGM', imagen: 'imagenes/aeae.png', url: 'productos/whitnesshp.html'} ,
+ 
+ {id: 72, nombre: 'CEPILLO PARA PROFILAXIS CONTRANGULO BLANCO', categoria: 'Instrumental Rotatorio', precio: '3 C/U', marca: 'Anelsam', imagen: 'imagenes/cepillo.png', url: 'productos/cepilloprof.html'} ,
+ {id: 73, nombre: 'PASTAS DE HIDROXIDO DE CALCIO', categoria: 'Endodoncia', precio: '$620', marca: 'ULTRADENT', imagen: 'imagenes/ULTRADENT.png', url: 'productos/hidroCalcio.html'} ,
+ 
+ {id: 76, nombre: 'DIENTES TIPO NISSI SUB/INF MODELO 200', categoria: 'Modelos y Educación', precio: '$400', marca: 'DYMA', imagen: 'imagenes/dientesDyma.png', url: 'productos/dientesDyma.html'}, 
+ {id: 77, nombre: 'ENDO ICE', categoria: 'Endodoncia', precio: '$920', marca: 'HYGENIC', imagen: 'imagenes/endo.png', url: 'productos/endoice.html'}, 
+ {id: 21, nombre: 'GUTTA PERCHA POINTS', categoria: 'Endodoncia', precio: '$140', marca: 'MetaBiomed', imagen: 'imagenes/guttaPercha.png', url: 'productos/gutta.html'},
+  
+ 
+ {id: 82, nombre: 'LIMAS K-FILES', categoria: 'Endodoncia', precio: '$215', marca: 'FKG', imagen: 'imagenes/limas.png', url: 'productos/limas.html'}, 
+ {id: 85, nombre: 'ELEVADORES DE RAIZ #301', categoria: 'Cirugía', precio: '$140', marca: 'ARAIN', imagen: 'imagenes/301.png', url: 'productos/301E.html'},
+ {id: 86, nombre: 'PINZAS ADSON PARA TEJIDOS', categoria: 'Cirugía', precio: '$40', marca: 'ARAIN', imagen: 'imagenes/ADSON.png', url: 'productos/adson.html'},
+ {id: 87, nombre: 'MANGOS PARA BISTURI NO #3', categoria: 'Cirugía', precio: '$50', marca: 'ARAIN', imagen: 'imagenes/mangono3.png', url: 'productos/mangosbn3.html'},
+ {id: 88, nombre: 'TIJERAS HERMOSTATICAS KELLY 14 CM 1/2', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/hermo.png', url: 'productos/hermostaticaK.html'},
+ {id: 89, nombre: 'LIMA PARA HUESO', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/limaHueso.png', url: 'productos/limaHueso.html'},
+ {id: 90, nombre: 'PORTA AGUJAS MAYO 14 CM ', categoria: 'Cirugía', precio: '$85', marca: 'ARAIN', imagen: 'imagenes/porta.png', url: 'productos/portaagu.html'},
+ {id: 91, nombre: 'REFRACTOR MINESOTA ', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/minesota.png', url: 'productos/minesota.html'},
+ {id: 92, nombre: 'SONDAS DOS PUNTAS ', categoria: 'Cirugía', precio: '$50', marca: 'ARAIN', imagen: 'imagenes/sondadospuntas.png', url: 'productos/sondadospuntas.html'},
+ 
+ {id: 94, nombre: 'CUCHARILLA DE  LUCAS #86 ', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/lucas86.png', url: 'productos/lucas86.html'},
+ 
+ {id: 99, nombre: 'GUANTES XS,S,M,L', categoria: 'Desechables y Bioseguridad', precio: '$130', marca: 'ANELSAM', imagen: 'imagenes/guantes.png', url: 'productos/GUANTESTO.html'},
+ 
+ {id: 101, nombre: 'ESPATULA DE CEMENTO', categoria: 'Impresión y Modelos', precio: '$35', marca: 'ARAIN', imagen: 'imagenes/espatula.png', url: 'productos/espatula.html'},
+ {id: 102, nombre: 'GODETE METAL', categoria: 'Material de Restauración', precio: '$140', marca: 'ARAIN', imagen: 'imagenes/GODETEME.png', url: 'productos/GODETEME.html'},
+ {id: 103, nombre: 'VIARCLESN UP-CLORHEXIDINA', categoria: 'Desechables y Bioseguridad', precio: '$350', marca: 'VIAR', imagen: 'imagenes/CLOR.png', url: 'productos/clorhexidina.html'},
+ {id: 105, nombre: 'CERAS COLORES OPACOS', categoria: 'Modelos y Educación', precio: '$75', marca: 'CASHER', imagen: 'imagenes/cerab.png', url: 'productos/cerab.html'}, 
+ {id: 106, nombre: 'MicroAplicadores', categoria: 'Material de Restauración', precio: '$80 c/u', marca: 'PremiumPLus', imagen: 'imagenes/901t.png', url: 'productos/901t.html'},
+
+ {id: 109, nombre: 'LIMAS K-FILES 0.02', categoria: 'Endodoncia', precio: '$215', marca: 'FKB', imagen: 'imagenes/kfilesM.png', url: 'productos/kfilesM.html'}, 
+{id: 107, nombre: 'BRACKETS MINI 022', categoria: 'Ortodoncia', precio: '$1000', marca: 'AMERICAN ORTHODONTICS', imagen: 'imagenes/BRA.png', url: 'productos/BRACKETS.html'},
+{id: 108, nombre: 'FLAMIL DE PLASTICO', categoria: 'Desechables y Bioseguridad', precio: '$50', marca: 'GENERICA', imagen: 'imagenes/flamil.png', url: 'productos/flamil.html'},
+{ id: 109, nombre: 'MECHERO DE METAL', categoria: 'Modelos y Educación', precio: '$150', marca: 'ARAIN', imagen: 'imagenes/mecherodemetal.png', url: 'productos/mecheroMetal.html'}, 
+ {id: 112, nombre: 'ELITE HD +', categoria: 'Impresión y Modelos', precio: '$1900', marca: 'ZHERMARCK', imagen: 'imagenes/elitehd.png', url: 'productos/elitehd.html'},
+{id: 113, nombre: 'TIPODONTO DE YESO ADULTO', categoria: 'Modelos y Educación', precio: '$15', marca: 'GENERICA', imagen: 'imagenes/yesotipo.png', url: 'productos/tipodontoyeso.html'}, 
+
+{id: 114, nombre: 'ACETATO RIGIDO', categoria: 'Modelos y Educación', precio: 'DEPENDE PRESENTACION', marca: 'VALDI', imagen: 'imagenes/acetato.60.png', url: 'productos/acetatoz.html'}, 
+{id: 115, nombre: 'GODETES', categoria: 'Modelos y Educación', precio: '$13', marca: 'GENERICA', imagen: 'imagenes/godeteB.png', url: 'productos/godetes.html'}, 
+{id: 116, nombre: 'LAMPARA DE CURADO LED', categoria: 'Material de Restauración', precio: '$1500', marca: 'WOODPECKER', imagen: 'imagenes/LAMPARA.png', url: 'productos/LAMPARA.HTML'}, 
+{id: 117, nombre: 'TIPODONTO INTEGRAL INFANTIL', categoria: 'Modelos y Educación', precio: '$130', marca: 'ADYSA', imagen: 'imagenes/tipodontoinf.png', url: 'productos/tipodontoinf.html'}, 
+{id: 118, nombre: 'TIPODONTO INTEGRAL INFANTIL', categoria: 'Modelos y Educación', precio: '$230', marca: 'WENSES', imagen: 'imagenes/tipo.png', url: 'productos/tipoD.html'}, 
+{id: 119, nombre: 'TAZAS MEZCLADORAS', categoria: 'Impresión y Modelos', precio: 'DEPENDE DE LA TAZA', marca: 'FLY DENTAL', imagen: 'imagenes/TAZAGRANDE.png', url: 'productos/TAZAS.html'}, 
+{id: 120, nombre: 'ESPATULAS DE CEMENTO', categoria: 'Impresión y Modelos', precio: '$5 C/U', marca: 'PLASTICOS OLIVAS', imagen: 'imagenes/espatulas.png', url: 'productos/ESPATULAS.HTML'}, 
+{id: 121, nombre: 'ESPATULAS PARA YESO BUFALO', categoria: 'Impresión y Modelos', precio: '$60', marca: 'ARAIN', imagen: 'imagenes/espatulabufalo.png', url: 'productos/espatulabufalo.HTML'}, 
+{id: 122, nombre: 'OCCLUFAST ROCK', categoria: 'Impresión y Modelos', precio: '$830', marca: 'ZHERMARCK', imagen: 'imagenes/oclu.png', url: 'productos/occlufast.HTML'}, 
+{id: 124, nombre: 'MATERIAL DE IMPRESION DE SILICA "ESPE EXPRESS STD"', categoria: 'Impresión y Modelos', precio: '$1600', marca: '3M', imagen: 'imagenes/3MESPE.png', url: 'productos/3mespe.HTML'}, 
+{id: 125, nombre: 'RESINA BISACRILICA PRIMMAART A2', categoria: 'Material de Restauración', precio: '$1850', marca: 'FGM', imagen: 'imagenes/primmaart.png', url: 'productos/primaart.HTML'}, 
+{id: 130, nombre: 'RESINA  A3', categoria: 'Material de Restauración', precio: '$250', marca: 'Te-Econom Flow', imagen: 'imagenes/RESINAA3.png', url: 'productos/RESINAA3.HTML'}, 
+{id: 134, nombre: 'CUBREBOCAS', categoria: 'Desechables y Bioseguridad', precio: '$60', marca: 'MEDICOM', imagen: 'imagenes/cubrebocas.png', url: 'productos/cubrebocas.html'},
+{id: 140, nombre: 'TOPICAINA', categoria: 'Anestesia', precio: '$120', marca: 'ZEYCO', imagen: 'imagenes/topicainacereza.png', url: 'productos/topicaina.html'},
+{id: 142, nombre: 'ALGINATO-DUSTLESS', categoria: 'Impresión y Modelos', precio: '$250', marca: 'DENTSPLY SIRONA', imagen: 'imagenes/ALGINATO-DUSTLESS.png', url: 'productos/ALGINATO-DUSTLESS.html'},
+{id: 143, nombre: 'ALGINATO-TULIP', categoria: 'Impresión y Modelos', precio: '$220', marca: 'CAVEX', imagen: 'imagenes/ALGINATO-TULIP.png', url: 'productos/ALGINATO-TULIP.html'},
+{id: 144, nombre: 'PINZAS DE CAMPO ADULTO 16CM', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/pinzadecampo.png', url: 'productos/pinzadecampo.html'},
+{id: 145, nombre: 'PINZAS PARA CIRUGIA', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/pinzasparacirugia.png', url: 'productos/pinzasparacirugia.html'},
+{id: 146, nombre: 'PINZAS MOSCO CURVA 12.5CM', categoria: 'Cirugía', precio: '$70', marca: 'ARAIN', imagen: 'imagenes/PINZAS MOSCO CURVA 12.5CM.png', url: 'productos/PINZAS MOSCO CURVA 12.5CM.html'},
+{id: 147, nombre: 'PINZAS DE SUTURA', categoria: 'Cirugía', precio: '$100', marca: 'ARAIN', imagen: 'imagenes/PINZAS DE SUTURA.png', url: 'productos/PINZAS DE SUTURA.html'},
+{id: 148, nombre: 'PORTA AGUJAS MATHEW', categoria: 'Cirugía', precio: '$120', marca: 'ARAIN', imagen: 'imagenes/PORTA AGUJAS MATHEW.png', url: 'productos/PORTA AGUJAS MATHEW.html'},
+{id: 149, nombre: 'PORTA GRAPAS IVORY', categoria: 'Cirugía', precio: '$170', marca: 'ARAIN', imagen: 'imagenes/PORTA GRAPAS IVORY.png', url: 'productos/PORTA GRAPAS IVORY.html'},
+{id: 150, nombre: 'RIÑONERA METALICA CHICA', categoria: 'Cirugía', precio: '$145', marca: 'ARAIN', imagen: 'imagenes/RIÑONERA METALICA CHICA.png', url: 'productos/RIÑONERA METALICA CHICA.html'},
+{id: 151, nombre: 'TIP DE IRRIGACION', categoria: 'Desechables y Bioseguridad', precio: '$4 C/U', marca: 'ANELSAM', imagen: 'imagenes/TIP DE IRRIGACION.png', url: 'productos/TIP DE IRRIGACION.html'},
+{id: 152, nombre: 'KIT DE PULIDO DE ACRILICO', categoria: 'Kits y Paquetes', precio: '$720', marca: 'MDT', imagen: 'imagenes/KIT DE PULIDO DE ACRILICO.png', url: 'productos/KIT DE PULIDO DE ACRILICO.html'},
+{id: 160, nombre: 'RESINA TEMPORAL DE FRAGUADO POR HUMEDAD CAVIT-G', categoria: 'Material de Restauración', precio: '$210', marca: '3M', imagen: 'imagenes/RESINA TEMPORAL DE FRAGUADO POR HUMEDAD CAVIT-G.png', url: 'productos/RESINA TEMPORAL DE FRAGUADO POR HUMEDAD CAVIT-G.html'},
+{id: 161, nombre: 'IRM PAQUETE STANDAR', categoria: 'Material de Restauración', precio: '$600', marca: 'DENTSPLY SIRONA', imagen: 'imagenes/IRM PAQUETE STANDAR.png', url: 'productos/IRM PAQUETE STANDAR.html'},
+{id: 162, nombre: 'TURBINA DENTAL', categoria: 'Instrumental Rotatorio', precio: '$3500', marca: 'W&H', imagen: 'imagenes/TURBINA DENTAL.png', url: 'productos/TURBINA DENTAL.html'},
+{id: 163, nombre: 'DETECTOR DE CARIES C-DETECTOR', categoria: 'Material de Restauración', precio: '$150', marca: 'VIARDEN LAB', imagen: 'imagenes/DETECTOR DE CARIES C-DETECTOR.png', url: 'productos/DETECTOR DE CARIES C-DETECTOR.html'},
+{id: 164, nombre: 'BANDA MATRIZ ROLLO', categoria: 'Material de Restauración', precio: '$100', marca: 'ANELSAM', imagen: 'imagenes/BANDA MATRIZ ROLLO.png', url: 'productos/BANDA MATRIZ ROLLO.html'},
+{id: 165, nombre: 'BANDA DE LAS MATRICES N1', categoria: 'Material de Restauración', precio: '$20', marca: 'ANELSAM', imagen: 'imagenes/BANDA DE LAS MATRICES.png', url: 'productos/BANDA DE LAS MATRICES.html'},
+{id: 166, nombre: 'PASTA DE PULIMENTO DIAMANTADA', categoria: 'Material de Restauración', precio: '$260', marca: 'FGM', imagen: 'imagenes/PASTA DE PULIMENTO DIAMANTADA.png', url: 'productos/PASTA DE PULIMENTO DIAMANTADA.html'},
+{id: 167, nombre: 'ESTUCHE CONTRASTADOR PARA FOTOGRAFIA', categoria: 'Material de Restauración', precio: '$250', marca: 'ANGEL SA', imagen: 'imagenes/ESTUCHE CONTRASTADOR PARA FOTOGRAFIA.png', url: 'productos/ESTUCHE CONTRASTADOR PARA FOTOGRAFIA.html'},
+{id: 168, nombre: 'RESINA A2 Z250 XT NANO HYBRID', categoria: 'Material de Restauración', precio: '$650', marca: '3M', imagen: 'imagenes/RESINA A2 Z250 XT NANO HYBRID.png', url: 'productos/RESINA A2 Z250 XT NANO HYBRID.html'},
+{id: 169, nombre: 'CERA PARA ORTODONCIA BRAKETS', categoria: 'Ortodoncia', precio: '$500', marca: 'FOX', imagen: 'imagenes/CERA PARA ORTODONCIA BRAKETS.png', url: 'productos/CERA PARA ORTODONCIA BRAKETS.html'},
+{id: 170, nombre: 'LAMINA DELGADA HECHA DE COLAGENO BIOCOLLAGEN', categoria: 'Cirugía', precio: '$1600', marca: 'BIOCOLLAGEN', imagen: 'imagenes/LAMINA DELGADA HECHA DE COLAGENO BIOCOLLAGEN.png', url: 'productos/LAMINA DELGADA HECHA DE COLAGENO BIOCOLLAGEN.html'},
+{id: 171, nombre: 'BIO-GEN MIX INJERTO OSEO CANCELLOUS CORTICAL', categoria: 'Cirugía', precio: '$1750', marca: 'BIO-GEN', imagen: 'imagenes/BIO-GEN MIX INJERTO OSEO CANCELLOUS CORTICAL.png', url: 'productos/BIO-GEN MIX INJERTO OSEO CANCELLOUS CORTICAL.html'},
+{id: 172, nombre: 'HUESO LIOFILIZADO BONEFIX IMPLANTE DERIVADO', categoria: 'Cirugía', precio: '$1800', marca: 'BONEFIX', imagen: 'imagenes/HUESO LIOFILIZADO BONEFIX IMPLANTE DERIVADO.png', url: 'productos/HUESO LIOFILIZADO BONEFIX IMPLANTE DERIVADO.html'},
+{id: 173, nombre: 'REGLA DE RIQUETS', categoria: 'Modelos y Educación', precio: '$60', marca: 'VALDI', imagen: 'imagenes/REGLA DE RIQUETS.png', url: 'productos/REGLA DE RIQUETS.html'},
+{id: 174, nombre: 'SELLADOR RADICULAR CERASEAL', categoria: 'Endodoncia', precio: '$2900', marca: 'METABIOMED', imagen: 'imagenes/SELLADOR RADICULAR CERASEAL.png', url: 'productos/SELLADOR RADICULAR CERASEAL.html'},
+{id: 175, nombre: 'ARTICULADOR SEMI AJUSTABLE', categoria: 'Modelos y Educación', precio: '$4000', marca: 'ANELSAM', imagen: 'imagenes/ARTICULADOR SEMI AJUSTABLE.png', url: 'productos/ARTICULADOR SEMI AJUSTABLE.html'},
+{id: 176, nombre: 'ARTICULADOR SEMI AJUSTABLE', categoria: 'Modelos y Educación', precio: '$4000', marca: 'ANELSAM', imagen: 'imagenes/ARTICULADOR SEMI AJUSTABLE.png', url: 'productos/ARTICULADOR SEMI AJUSTABLE.html'},
+{id: 108, nombre: 'TURBOCAINA', categoria: 'Anestesia', precio: '$800', marca: 'ZEYCO', imagen: 'imagenes/turboa.png', url: 'productos/turboa.html'},
+{id: 178, nombre: 'CERA PARA ORTODONCIA', categoria: 'Ortodoncia', precio: '$500', marca: 'KEMDENT', imagen: 'imagenes/CERA PARA ORTODONCIA.png', url: 'productos/CERA PARA ORTODONCIA.html'},//50 piezas
+{id: 163, nombre: 'CUCHARILLA DE IMPRESION PAQUETE DE 6', categoria: 'Endodoncia', precio: '$550', marca: 'ARAIN', imagen: 'imagenes/CUCHARILLA DE IMPRESION PAQUETE DE 6.png', url: 'productos/CUCHARILLA DE IMPRESION PAQUETE DE 6.html'},
+{id: 8, nombre: 'HOJAS PARA BISTURI #15c', categoria: 'Cirugía', precio: '$5 c/u', marca: 'AMBIDERM', imagen: 'imagenes/HojasBisturiAmbiderm.png', url: 'productos/HojasBisturiAmbiderm.html'},
+
+
+
+
+
+
+
+
+
+{id: 177, nombre: 'FRESAS DIAMANTE CODIGO AMARILLO', categoria: 'Instrumental Rotatorio', precio: 'SIN DEFINIR', marca: 'MDT', imagen: 'codigoAmarillo/850-018XF.png', url: 'productos/fresasCodigoAmarillo.html'},
+{id: 178, nombre: 'FRESAS DIAMANTE CODIGO ROJO', categoria: 'Instrumental Rotatorio', precio: 'SIN DEFINIR', marca: 'MDT', imagen: 'codigoRojo/850-012F.png', url: 'productos/fresasCodigoRojo.html'},
+{id: 179, nombre: 'FRESAS DIAMANTE CODIGO AZUL', categoria: 'Instrumental Rotatorio', precio: 'SIN DEFINIR', marca: 'MDT', imagen: 'codigoAzul/805-014M.png', url: 'productos/fresasCodigoAzul.html'},
+{id: 180, nombre: 'FRESAS DIAMANTE CODIGO NEGRO', categoria: 'Instrumental Rotatorio', precio: 'SIN DEFINIR', marca: 'MDT', imagen: 'codigoNegro/849-015XC.png', url: 'productos/fresasCodigoNegro.html'},
+{id: 18, nombre: 'FRESAS DIAMANTE CODIGO NEGRO', categoria: 'Instrumental Rotatorio', precio: 'SIN DEFINIR', marca: 'MDT', imagen: 'codigoNegro/849-015XC.png', url: 'productos/fresasCodigoNegro.html'},
+
+
+
+
+
+
+
+
+{id: 180, nombre: 'DIENTES ACRILICOS 2E 2A', categoria: 'Material de Restauración', precio: '$60', marca: 'NEWCRYL', imagen: 'imagenes/DIENTES ACRILICOS 2E 2A.png', url: 'productos/DIENTES ACRILICOS 2E 2A.html'},
+{id: 141, nombre: 'ALGINATO-KROMOPAN', categoria: 'Impresión y Modelos', precio: '$280', marca: 'LASCOD', imagen: 'imagenes/alginatokro.png', url: 'productos/alginatokro.html'},
+ 
+{id: 33, nombre: 'BOLSA PARA ESTERILIZAR 5 1/4', categoria: 'Desechables y Bioseguridad', precio: '$400', marca: 'MEDICOM', imagen: 'imagenes/bb.png', url: 'productos/bolsa.html'},
+
+{id: 61, nombre: 'RESORTE DE APERTURA NITI', categoria: 'Ortodoncia', precio: '$300', marca: 'FDA', imagen: 'imagenes/niti.png', url: 'productos/niti.html'} ,
+
+{id: 66, nombre: 'CEMENTO MULTILINK SPEED', categoria: 'Endodoncia', precio: '$1600', marca: 'IVOCLAR', imagen: 'imagenes/CEMENTORSPEED.png', url: 'productos/CEMENTOSPEED.HTML'} ,
+ 
+{id: 67, nombre: 'PELICULA RADIOGRAFICA INTRAORAL TIPO E', categoria: 'Desechables y Bioseguridad', precio: '$1200', marca: 'IVOCLAR', imagen: 'imagenes/E.png', url: 'productos/ESPEED.HTML'} ,
+ 
+{id: 71, nombre: 'BARRERA PROTECTORA SIEMES 1 1/2 X 3', categoria: 'Desechables y Bioseguridad', precio: '$190', marca: 'PALMERO', imagen: 'imagenes/barrier.png', url: 'productos/barrier.html'} ,
+ 
+{id: 74, nombre: 'ACIDO GRABADOR PARA PORCELANA EN GEL', categoria: 'Material de Restauración', precio: '$260', marca: 'PORCELAIN ETCH', imagen: 'imagenes/acidogel.png', url: 'productos/acidoGrabadorPorcelana.html'} ,
+
+{id: 75, nombre: 'SILANO PARA PORCELANA', categoria: 'Material de Restauración', precio: '$380', marca: 'PORCELAIN ETCH', imagen: 'imagenes/silane.png', url: 'productos/silane.html'} ,
+ 
+{id: 93, nombre: 'MANGO DE ESPEJO ', categoria: 'Cirugía', precio: '$25', marca: 'ARAIN', imagen: 'imagenes/mangodeespejo.png', url: 'productos/mangodeespejo.html'},
+ 
+{id: 95, nombre: 'GRAPAS DENTALES', categoria: 'Cirugía', precio: '90', marca: 'ARAIN', imagen: 'imagenes/grapas00.png', url: 'productos/grapas00.html'},
+ 
+{id: 100, nombre: 'GUANTES CH,M,G', categoria: 'Desechables y Bioseguridad', precio: '$130', marca: 'AMBIDERM', imagen: 'imagenes/GUANTESAMBI.png', url: 'productos/guantesAmbi.html'},
+ 
+
+{id: 133, nombre: 'GUANTES S', categoria: 'Desechables y Bioseguridad', precio: '$130', marca: 'TUFFGARD', imagen: 'imagenes/guantesrosa.png', url: 'productos/guantesrosas.html'},//talla s y contiene 100
+ 
+{id: 107, nombre: 'ALAMBRE PARA LIGADURA CALIBRE .010', categoria: 'Ortodoncia', precio: '$6', marca: 'VALDIR', imagen: 'imagenes/alambreL.png', url: 'productos/alambreL.html'},
+
+{id: 9, nombre: 'HOJAS PARA BISTURI #12 ', categoria: 'Cirugía', precio: '$400', marca: 'SENSIMEDICAL', imagen: 'imagenes/HOJASBISTURISENSI.png', url: 'productos/HOJASBISTURISENSI.HTML'},// pendiente todo
+
+{id: 123, nombre: 'DISCOS SUPER-SNAP', categoria: 'Material de Restauración', precio: '$220', marca: 'SHOFU', imagen: 'imagenes/supersnap.png', url: 'productos/supersnap.HTML'}, //es un paquete de 8 dos grandes
+
+{id: 126, nombre: 'ESPONJAS HERMOSTATICAS', categoria: 'Cirugía', precio: '$20/PZ', marca: 'ETHICON', imagen: 'imagenes/esponjas.png', url: 'productos/esponjastermo.html'}, //contiene 24 esponjas la caja 1cm x 1cm x 1cm 
+
+{id: 127,nombre: 'POLA OFFICE BLANQUEAMIENTO', categoria: 'Material de Restauración', precio: '$2500', marca: 'SDI', imagen: 'imagenes/polaoffice.png', url: 'productos/polaoffice.html'}, //hidrogeno de peroxido al 35 porciento
+
+{id: 128,nombre: 'COOL OFFICE A1', categoria: 'Material de Restauración', precio: '$2100', marca: 'COLTENE', imagen: 'imagenes/cooltemp.png', url: 'productos/cooltemp.html'}, //ES A1 Y CONTIENE UNA JERINGA DE 5ML
+
+//{id: 129, nombre: 'RESINA TEMPORAL ACRILICA A1', categoria: 'Material de Restauración', precio: 'SIN DEFINIR', marca: 'MDC', imagen: 'imagenes/resinatemporal.png', url: 'productos/resinatemporal.html'},// A1 ESTA SEPARADO EN DOS COMPONENTES BASE Y CATALIZADOR,JERINGA DE DOBLE TIPO Y ES DE 50ML
+
+{id: 131, nombre: 'RESINA  A1 N-FLOW', categoria: 'Material de Restauración', precio: '$250', marca: 'IVOVLAR', imagen: 'imagenes/RESINA  A1 N-FLOW.png', url: 'productos/RESINA  A1 N-FLOW.HTML'}, //es de 2 gramos y tiene 4 puntas para dispensar
+
+{id: 48, nombre: 'RESINA A2', categoria: 'Material de Restauración', precio: '$800', marca: 'kuraray', imagen: 'imagenes/RESINAA2CLEAR.png', url: 'productos/resinaa2clear.html'}, 
+
+{id: 49, nombre: 'ADHESIVO BOND QUICK', categoria: 'Material de Restauración', precio: '$500', marca: 'kuraray', imagen: 'imagenes/QUICKBOND.png', url: 'productos/BOND.HTML'}, 
+
+{id: 153, nombre: 'PUNTAS GOMA PARA PULIDO', categoria: 'Kits y Paquetes', precio: '$400', marca: 'GENERICA', imagen: 'imagenes/PUNTAS GOMA PARA PULIDO.png', url: 'productos/PUNTAS GOMA PARA PULIDO.html'},// dos amarillas dos verdes y dos azules
+
+{id: 155, nombre: 'CERA DENTAL PARA CORONAS Y PUENTES', categoria: 'Impresión y Modelos', precio: '$100', marca: 'BERG DENTAL', imagen: 'imagenes/CERADENTALCORONAS.png', url: 'productos/CERADENTALCORONAS.html'},// SON 45 GRAMOS COLOR DENTIL
+
+{id: 157, nombre: 'MONOMERO NICTONE', categoria: 'Material de Restauración', precio: '$145', marca: 'MDC', imagen: 'imagenes/MONOMERO NICTONE.png', url: 'productos/MONOMERO NICTONE.html'}, //125 ml en el frasco,rapida curacion
+
+{id: 158, nombre: 'HIDROXIDO DE CALCIO DYCAL', categoria: 'Material de Restauración', precio: '$320', marca: 'DENTSPLY', imagen: 'imagenes/HIDROXIDO DE CALCIO DYCAL.png', url: 'productos/HIDROXIDO DE CALCIO DYCAL.html'}, //paquete standard , contiene un tubo de pasta base de 13g,un tubo de catalizador de 11g,1 mixing pad  y es tono dentin
+
+{id: 159, nombre: 'TIRAS DE CELULOIDE EN TUBO', categoria: 'Material de Restauración', precio: '$90', marca: 'ABC DENTAL;', imagen: 'imagenes/TIRAS DE CELULOIDE EN TUBO.png', url: 'productos/TIRAS DE CELULOIDE EN TUBO.html'}, //50 tiras 
+
+//{id: 160, nombre: 'YESO ELITE DENTAL STONES', categoria: 'Impresión y Modelos', precio: 'SIN DEFINIR', marca: 'ZHERMACK;', imagen: 'imagenes/TIRAS DE CELULOIDE EN TUBO.png', url: 'productos/TIRAS DE CELULOIDE EN TUBO.html'}, //sandy rock brown y es de 1k
+
+{id: 161, nombre: 'HILO REFRACTOR ', categoria: 'Cirugía', precio: '$300', marca: 'ULTRAPAK;', imagen: 'imagenes/HILO REFRACTOR.png', url: 'productos/HILO REFRACTOR.html'}, //SON DOS HILO REFRACTOR00.PNG COLOR AMARILLO Y EL OTRO ES NEGRO CON LA IMAGEN,HILO REFRACTOR.png
+
+//{id: 162, nombre: 'SELLADOR DE CONDUCTOS RADICULARES', categoria: 'Material de Restauración', precio: 'SIN DEFINIR', marca: 'KERR', imagen: 'imagenes/SELLADOR DE CONDUCTOS RADICULARES.png', url: 'productos/SELLADOR DE CONDUCTOS RADICULARES.html'},// 30g
+
+{id: 164, nombre: 'TIRAS DE POLYESTER PARA PULIDO Y ACABADO', categoria: 'Material de Restauración', precio: '$120', marca: 'MICRODONT', imagen: 'imagenes/TIRAS DE POLYESTER PARA PULIDO Y ACABADO.png', url: 'productos/TIRAS DE POLYESTER PARA PULIDO Y ACABADO.html'},
+
+{id: 165, nombre: 'REGLA MILIMETRICA', categoria: 'Endodoncia', precio: '$80', marca: 'VALDI', imagen: 'imagenes/REGLA MILIMETRICA.png', url: 'productos/REGLA MILIMETRICA.html'}, // del 15 al 85  de metal
+
+{id: 166, nombre: 'BOTA FRESAS DE METAL', categoria: 'Instrumental Rotatorio', precio: '$70', marca: 'GENERICA', imagen: 'imagenes/BOTA FRESAS DE METAL.png', url: 'productos/BOTA FRESAS DE METAL.html'}, 
+
+{id: 167, nombre: 'BOTA FRESAS CON PLASTICO', categoria: 'Instrumental Rotatorio', precio: '$40', marca: 'GENERICA', imagen: 'imagenes/BOTA FRESAS CON PLASTICO.png', url: 'productos/BOTA FRESAS CON PLASTICO.html'}, //recubrimiento de plastico para mayor seguridad
+
+{id: 168, nombre: 'PINZAS DE CURACION 15CM', categoria: 'Cirugía', precio: '$40', marca: 'ARAIN', imagen: 'imagenes/PINZAS DE CURACION 15CM.png', url: 'productos/PINZAS DE CURACION 15CM.html'},
+
+{id: 169, nombre: 'FRESERO', categoria: 'Instrumental Rotatorio', precio: '$60', marca: 'VALDI', imagen: 'imagenes/FRESERO.png', url: 'productos/FRESERO.html'}, 
+
+{id: 170, nombre: 'COFIA PLISADA', categoria: 'Desechables y Bioseguridad', precio: '$250', marca: 'H&M', imagen: 'imagenes/COFIA PLISADA.png', url: 'productos/COFIA PLISADA.html'},
+ 
+{id: 171, nombre: 'CUBREZAPATOS CON ANTIDERRAPANTE', categoria: 'Desechables y Bioseguridad', precio: '$250', marca: 'AMBIDERM', imagen: 'imagenes/CUBREZAPATOS CON ANTIDERRAPANTE.png', url: 'productos/CUBREZAPATOS CON ANTIDERRAPANTE.html'},
+ 
+{id: 172, nombre: 'LIGAS PARA BRACKETS ', categoria: 'Ortodoncia', precio: '$10', marca: 'GENERICA', imagen: 'imagenes/LIGAS PARA BRACKETS.png', url: 'productos/LIGAS PARA BRACKETS.html'},// NEGRO,AZUL CELESTE,MORADO,ROJO,AZUL,GRIS
+ 
+{id: 173, nombre: 'ACETATO RIGIDO ', categoria: 'Modelos y Educación', precio: '$400', marca: 'CLEAR HARD & SOFT', imagen: 'imagenes/ACETATO RIGIDO.png', url: 'productos/ACETATO RIGIDO.html'},//.40 TRANSP C/20 CONTIENE 20 HOJAS DE 5X5
+ 
+{id: 174, nombre: 'PINZA PORTA TUBOS ', categoria: 'Cirugía', precio: '$60', marca: 'GENERICA', imagen: 'imagenes/PINZA PORTA TUBOS.png', url: 'productos/PINZA PORTA TUBOS.html'},
+ 
+{id: 175, nombre: 'ALMOHADILLA DE PRACTICA DE SUTURA', categoria: 'Modelos y Educación', precio: '$150', marca: 'MJW', imagen: 'imagenes/ALMOHADILLA DE PRACTICA DE SUTURA.png', url: 'productos/ALMOHADILLA DE PRACTICA DE SUTURA.html'},//TRES CAPAS Y 14 HERIDAS PARA SUTURAR
+ 
+{id: 176, nombre: 'CUBREBOCAS', categoria: 'Desechables y Bioseguridad', precio: '$80', marca: 'GRUPREYSA', imagen: 'imagenes/CUBREBOCAS1.png', url: 'productos/CUBREBOCAS1.html'},//paquete de 50
+
+{id: 177, nombre: 'CAJA PARA GUARDAS', categoria: 'Ortodoncia', precio: '$30', marca: 'GENERICA', imagen: 'imagenes/CAJA PARA ORTODONCIA.png', url: 'productos/CAJA PARA ORTODONCIA.html'},//VERDE Y BLANCO
+
+
+
+
+
+
+
+];
+
+  const listaProductos = document.getElementById('lista-productos');
+  const busqueda = document.getElementById('busqueda');
+  const menuCategorias = document.getElementById('menu-categorias');
+  let categoriaActual = 'todos';
+
+  function mostrarProductos(productosMostrar) {
+    listaProductos.innerHTML = '';
+    if (productosMostrar.length === 0) {
+      listaProductos.innerHTML = '<p>No se encontraron productos.</p>';
+      return;
+    }
+    productosMostrar.forEach(producto => {
+      const linkProducto = document.createElement('a');
+      linkProducto.href = producto.url;
+      linkProducto.className = 'producto';
+
+      // Guardar scroll, búsqueda y categoría antes de ir al producto
+      linkProducto.addEventListener('click', () => {
+        localStorage.setItem('scrollY', window.scrollY);
+        localStorage.setItem('textoBusqueda', busqueda.value);
+        localStorage.setItem('categoriaActual', categoriaActual);
+      });
+
+      const img = document.createElement('img');
+      img.src = producto.imagen;
+      img.alt = producto.nombre;
+
+      const nombre = document.createElement('h3');
+      nombre.textContent = producto.nombre;
+
+      const marca = document.createElement('p');
+      marca.className = 'marca';
+      marca.textContent = producto.marca;
+
+      const precio = document.createElement('p');
+      precio.textContent = producto.precio;
+
+      linkProducto.appendChild(img);
+      linkProducto.appendChild(nombre);
+      if (producto.marca) linkProducto.appendChild(marca);
+      if (producto.precio) linkProducto.appendChild(precio);
+
+      listaProductos.appendChild(linkProducto);
+    });
+  }
+
+  function filtrarProductos() {
+    const textoBusqueda = busqueda.value.toLowerCase();
+
+    let productosFiltrados = productos.filter(producto => {
+      const textoConcatenado = (producto.nombre + ' ' + producto.marca + ' ' + producto.categoria).toLowerCase();
+      return textoConcatenado.includes(textoBusqueda);
+    });
+
+    if (textoBusqueda === '' && categoriaActual !== 'todos') {
+      productosFiltrados = productos.filter(producto => producto.categoria === categoriaActual);
+    }
+
+    mostrarProductos(productosFiltrados);
+  }
+
+  function filtrarCategoria(categoria) {
+    categoriaActual = categoria;
+    busqueda.value = '';
+    if (categoria === 'todos') {
+      mostrarProductos(productos);
+    } else {
+      const productosFiltrados = productos.filter(p => p.categoria === categoria);
+      mostrarProductos(productosFiltrados);
+    }
+    if (menuCategorias.classList.contains('show')) {
+      menuCategorias.classList.remove('show');
+    }
+  }
+
+  function toggleMenu() {
+    menuCategorias.classList.toggle('show');
+  }
+
+  window.addEventListener('load', () => {
+    const loader = document.getElementById('loader');
+    setTimeout(() => {
+      loader.classList.add('hidden');
+
+      // Restaurar búsqueda y categoría si existen
+      const textoGuardado = localStorage.getItem('textoBusqueda');
+      const categoriaGuardada = localStorage.getItem('categoriaActual');
+
+      if (textoGuardado !== null) {
+        busqueda.value = textoGuardado;
+      }
+
+      if (categoriaGuardada !== null) {
+        categoriaActual = categoriaGuardada;
+      }
+
+      filtrarProductos();
+
+      // Restaurar scroll
+      const scrollY = localStorage.getItem('scrollY');
+      if (scrollY !== null) {
+        setTimeout(() => {
+          window.scrollTo(0, parseInt(scrollY));
+          localStorage.removeItem('scrollY');
+          localStorage.removeItem('textoBusqueda');
+          localStorage.removeItem('categoriaActual');
+        }, 100);
+      }
+    }, 1000);
+  });
+</script>
+</body>
+</html>
